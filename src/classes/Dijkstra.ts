@@ -1,5 +1,5 @@
 import type { Coordinate_t } from "./Place.ts";
-import type { AdjacencyList_t } from "./Graph.ts";
+// import type { AdjacencyList_t } from "./Graph.ts";
 
 export type RouteResult_t = {
   path: Coordinate_t[];
