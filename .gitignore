@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Arquivos gerados pelo processamento do OSRM
+osrm/osrm-test/
