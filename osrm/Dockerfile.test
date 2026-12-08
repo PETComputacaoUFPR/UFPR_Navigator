@@ -1,5 +1,0 @@
-FROM osrm/osrm-backend:v5.18.0
-
-COPY osrm/profiles /opt/ufpr-profiles
-
-ENTRYPOINT ["osrm-extract"]

@@ -259,6 +259,7 @@ export class Map {
 
   private async getRoute(origin: Coordinate_t, destination: Coordinate_t, waypoint: Coordinate_t | null = null): Promise<Route | null> {
     // formato para entrada na API OSRM
+    const OSRM_BASE_URL = "/osrm/route/v1/foot/";
     const toLngLat = (coord: Coordinate_t) => `${coord.longitude},${coord.latitude}`;
 
     const coords = [
@@ -269,7 +270,7 @@ export class Map {
     ].join(";"); // nao adiciona ; no ultimo
 
     const url =
-      `https://routing.openstreetmap.de/routed-foot/route/v1/foot/` +
+      OSRM_BASE_URL +
       `${coords}` +
       `?overview=full&geometries=geojson&alternatives=true&steps=true`;
 
