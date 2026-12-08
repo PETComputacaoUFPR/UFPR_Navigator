@@ -64,13 +64,6 @@ export default function SearchBar({
     return getSuggestions(value);
   }, [getSuggestions, value]);
 
-  // Reinicia o indice selecionado na lista de sugestoes, não é bom usar useEffect  e useState combinado
-  const [prevSuggestions, setPrevSuggestions] = useState(suggestions);
-  if (suggestions !== prevSuggestions) {
-    setPrevSuggestions(suggestions);
-    setSelectedIndex(-1);
-  }
-
   /**
    * Executa a pesquisa usando o valor atual.
    *
@@ -166,6 +159,7 @@ export default function SearchBar({
           aria-label={label} /* Opção para acessibilidade */
           onChange={(e) => {
             setValue(e.target.value);
+            setSelectedIndex(-1);
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
