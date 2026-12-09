@@ -6,3 +6,36 @@
   font-optical-sizing: auto;
   font-style: normal;
 }
+
+.user-marker {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+}
+
+.user-cone {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 126, 167, 0.05),
+    rgba(0, 126, 167, 0.35)
+  );
+  clip-path: polygon(50% 50%, 25% 0%, 75% 0%);
+  transform-origin: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.user-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 20px;
+  top: 20px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  background-color: #007EA7;
+  box-sizing: border-box;
+}

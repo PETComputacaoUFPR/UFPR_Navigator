@@ -6,6 +6,7 @@ import SearchBar from "@/components/common/SearchBar/SearchBar";
 import MapSideMenu from "@/components/common/layout/MapSideMenu/MapSideMenu";
 import RoutePanel from "@/components/common/layout/RoutePanel/RoutePanel";
 import { Map } from "@/classes/Map";
+import { Compass } from "@/classes/Compass";
 import { type Coordinate_t } from "@/classes/Place.ts";
 import { type Classroom_t, type ClassroomWithAccess_t, Classroom } from "@/classes/Classroom.ts";
 import { Building } from "@/classes/Building";
@@ -22,6 +23,7 @@ const MAP_ZOOM = 16;
  */
 export default function MapPage() {
   const mapClassRef = useRef<Map | null>(null);
+  const compassRef = useRef<Compass | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isRoutePanelOpen, setIsRoutePanelOpen] = useState(false);
   const [origin, setOrigin] = useState<Coordinate_t | ClassroomWithAccess_t | null>(null);
@@ -55,11 +57,36 @@ export default function MapPage() {
     };
   }, []);
 
-  const handleMapReady = useCallback((leafletMap: L.Map) => {
-    mapClassRef.current?.destroy();
-    mapClassRef.current = new Map(leafletMap);
-    mapClassRef.current.watchUserPosition();
+  useEffect(() => {
+    return () => {
+      compassRef.current?.stop();
+      compassRef.current = null;
+    };
   }, []);
+
+  async function enableCompass(): Promise<void> {
+    const granted = await Compass.requestPermission();
+
+    if (!granted) {
+      console.warn("Não foi possível ativar a bússola");
+      return;
+    }
+
+    compassRef.current?.stop();
+    const compass = new Compass();
+    compass.start((heading) => {
+      mapClassRef.current?.setUserHeading(heading);
+    });
+
+    compassRef.current = compass;
+  }
+
+const handleMapReady = useCallback(async (leafletMap: L.Map) => {
+  mapClassRef.current?.destroy();
+  mapClassRef.current = new Map(leafletMap);
+  mapClassRef.current.watchUserPosition();
+  await enableCompass();
+}, []);
 
   const MENU_WIDTH_OPEN = 300;
   const MENU_WIDTH_CLOSED = 56;

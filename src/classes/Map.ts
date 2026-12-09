@@ -56,6 +56,18 @@ const routeOptions: L.GeoJSONOptions = {
   },
 };
 
+const userMarkerIcon = L.divIcon({
+  className: "",
+  iconSize: [56, 56],
+  iconAnchor: [28, 28],
+  html: `
+    <div class="user-marker">
+      <div class="user-cone"></div>
+      <div class="user-dot"></div>
+    </div>
+  `,
+});
+
 // numero maximo de marcadores, com excecao do de localizacao do usuario
 // const MAX_MARKERS = 2;
 const DEFAULT_ZOOM = 19;
@@ -66,7 +78,8 @@ export class Map {
   private _originMarker: L.CircleMarker | null = null;
   private _destinationMarker: L.Marker | null = null;
   private _stairsMarker: L.Marker | null = null;
-  private _userMarker: L.CircleMarker | null = null;
+  private _userMarker: L.Marker | null = null;
+  private _userHeading: number | null = null;
   private _userCoords: Coordinate_t | null = null;
   private _route: L.GeoJSON | null = null;
   private _routeData: Route | null = null;
@@ -100,8 +113,24 @@ export class Map {
       navigator.geolocation.clearWatch(this._watchId);
       this._watchId = null;
     }
-    this._userMarker = null;
+
+    if (this._userMarker) {
+      this.map.removeLayer(this._userMarker);
+      this._userMarker = null;
+    }
+
     this._userCoords = null;
+    this._userHeading = null;
+  }
+
+  /**
+   * Atualiza a orientação do marcador do usuário.
+   *
+   * @param heading - Ângulo em graus a partir do norte, ou null para esconder o cone
+   */
+  public setUserHeading(heading: number | null): void {
+    this._userHeading = heading;
+    this.updateUserHeading();
   }
 
   /**
@@ -134,10 +163,12 @@ export class Map {
 
         if (this._userMarker) this._userMarker.setLatLng([coord.latitude, coord.longitude]);
         else {
-          const marker = L.circleMarker([coord.latitude, coord.longitude], userMarkerOptions).bindTooltip("Você");
+          const marker = L.marker([coord.latitude, coord.longitude], { icon: userMarkerIcon }).bindTooltip("Você");
           marker.addTo(this.map);
           this.map.setView([coord.latitude, coord.longitude], DEFAULT_ZOOM, { animate: true });
           this._userMarker = marker;
+
+          this.updateUserHeading();
         }
       },
       (error) => console.log("Erro na geolocalização", error),
@@ -222,6 +253,23 @@ export class Map {
       this.map.removeLayer(this._stairsMarker);
       this._stairsMarker = null;
     }
+  }
+
+  /**
+ * Atualiza a rotação e a visibilidade do cone de orientação.
+ */
+  private updateUserHeading(): void {
+    const cone = this._userMarker?.getElement()?.querySelector<HTMLElement>(".user-cone");
+
+    if (!cone) return;
+
+    if (this._userHeading == null) {
+      cone.style.opacity = "0";
+      return;
+    }
+
+    cone.style.transform = `rotate(${this._userHeading}deg)`;
+    cone.style.opacity = "1";
   }
 
   private removeOriginMarker(): void {
